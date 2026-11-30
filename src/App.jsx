@@ -8,6 +8,7 @@ import SummarySidebar, { SceneLookControls } from './ui/SummarySidebar'
 import LeadForm from './ui/steps/LeadForm'
 import StairPlacementModal from './ui/StairPlacementModal'
 import { formatCHF, usePoolConfig } from './hooks/usePoolConfig'
+import { SHOW_PRICES } from './data/config'
 
 const MOBILE_PANES = [
   { id: 'config', label: 'Konfiguration' },
@@ -167,10 +168,12 @@ export default function App() {
 
       {narrow && (
         <div className="flex flex-none items-center gap-3 border-t border-stalder-line bg-stalder-paper px-4 py-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom))]">
-          <div className="min-w-0">
-            <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-stalder-taupe">Geschätzt</div>
-            <div className="text-xl font-bold leading-none tabular-nums text-stalder-ink">{formatCHF(price)}</div>
-          </div>
+          {SHOW_PRICES && (
+            <div className="min-w-0">
+              <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-stalder-taupe">Geschätzt</div>
+              <div className="text-xl font-bold leading-none tabular-nums text-stalder-ink">{formatCHF(price)}</div>
+            </div>
+          )}
           <button type="button" onClick={openLeadForm} className="btn-stalder min-w-0 flex-1">
             Offerte anfordern
           </button>

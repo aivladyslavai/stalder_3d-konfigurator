@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer'
+import { SHOW_PRICES } from '../src/data/config.js'
 
 const FROM_DEFAULT = 'Stalder Schwimmbadtechnik <noreply@stalder-pool.ch>'
 const TO_DEFAULT = 'info@stalder-pool.ch'
@@ -110,13 +111,17 @@ export function parseOfferPayload(raw) {
   return { lead, config }
 }
 
-function linesTable(lines) {
+function linesTable(lines, withPrices = true) {
   const rows = lines
     .map(
       (line) => `
         <tr>
-          <td style="padding:8px 0;border-bottom:1px solid #eaeaea;color:#191923;font-size:14px;">${escapeHtml(line.label)}</td>
-          <td style="padding:8px 0;border-bottom:1px solid #eaeaea;color:#191923;font-size:14px;text-align:right;white-space:nowrap;">${escapeHtml(formatCHF(line.price))}</td>
+          <td style="padding:8px 0;border-bottom:1px solid #eaeaea;color:#191923;font-size:14px;">${escapeHtml(line.label)}</td>${
+            withPrices
+              ? `
+          <td style="padding:8px 0;border-bottom:1px solid #eaeaea;color:#191923;font-size:14px;text-align:right;white-space:nowrap;">${escapeHtml(formatCHF(line.price))}</td>`
+              : ''
+          }
         </tr>`,
     )
     .join('')
@@ -252,11 +257,15 @@ function buildCustomerEmail(lead, config) {
       ${dlRow('Masse', dims)}
       ${dlRow('Farbe', config.color)}
     </table>
-    ${linesTable(config.lines)}
-    <div style="margin-top:16px;padding-top:12px;border-top:2px solid #191923;font-size:16px;font-weight:700;">
+    ${linesTable(config.lines, SHOW_PRICES)}
+    ${
+      SHOW_PRICES
+        ? `<div style="margin-top:16px;padding-top:12px;border-top:2px solid #191923;font-size:16px;font-weight:700;">
       Richtpreis ${escapeHtml(formatCHF(config.price))}
     </div>
     <p style="margin:10px 0 0;font-size:12px;color:#5e5e5e;">exkl. MwSt., Montage und Transport. Die verbindliche Offerte folgt persönlich.</p>`
+        : `<p style="margin:16px 0 0;font-size:13px;color:#5e5e5e;">Ihre persönliche Offerte erstellen wir auf Basis dieser Konfiguration.</p>`
+    }`
 
   return {
     subject: 'Ihre Anfrage bei Stalder Schwimmbadtechnik',
@@ -267,7 +276,7 @@ function buildCustomerEmail(lead, config) {
       '',
       `Wunschtermin: ${lead.wishMonth} ${lead.wishYear}`,
       `${config.type} ${system} ${dims}`,
-      `Richtpreis: ${formatCHF(config.price)} exkl. MwSt.`,
+      ...(SHOW_PRICES ? [`Richtpreis: ${formatCHF(config.price)} exkl. MwSt.`] : config.lines.map((l) => `- ${l.label}`)),
       '',
       'Stalder Schwimmbadtechnik',
       '+41 71 393 62 62',
