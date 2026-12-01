@@ -288,6 +288,10 @@ export const PHONE = '+41 71 393 62 62'
 export const SITE_URL = 'https://www.stalder-pool.ch'
 export const COMPANY = 'Stalder Schwimmbadtechnik'
 
+// Preise im Konfigurator und in der Bestätigungs-E-Mail an Kunden anzeigen.
+// Auf Wunsch von Stalder ausgeblendet; die interne E-Mail enthält sie weiterhin.
+export const SHOW_PRICES = false
+
 // --- Hilfsfunktionen ---
 
 export const findPoolSize = (id) => POOL_SIZES.find((s) => s.id === id) || POOL_SIZES[1]

@@ -1,5 +1,5 @@
 import React from 'react'
-import { SCENE_OPTIONS, TIME_OPTIONS, DECK_MATERIALS } from '../data/config'
+import { SCENE_OPTIONS, TIME_OPTIONS, DECK_MATERIALS, SHOW_PRICES } from '../data/config'
 import { usePoolConfig, formatCHF, listSelectedLines } from '../hooks/usePoolConfig'
 
 export function SceneLookControls() {
@@ -91,7 +91,7 @@ export default function SummarySidebar({ compact = false }) {
             </li>
           ))}
         </ul>
-        {compact && (
+        {compact && SHOW_PRICES && (
           <p className="mt-4 text-[10px] leading-snug text-stalder-muted">
             Preise gemäss Stalder-Preisliste, exkl. Montage und Transport. Wellness-Elemente als Richtpreise.
           </p>
@@ -99,13 +99,19 @@ export default function SummarySidebar({ compact = false }) {
       </div>
 
       <div className={`border-t border-stalder-line px-4 py-4 ${compact ? 'hidden' : ''}`}>
-        <div className="text-[11px] uppercase tracking-wide text-stalder-muted">Geschätzte Kosten exkl. MwSt.</div>
-        <div className="mt-1 text-3xl font-bold text-stalder-ink">{formatCHF(s.price)}</div>
-        <button type="button" onClick={openLeadForm} className="btn-stalder mt-4">
+        {SHOW_PRICES && (
+          <>
+            <div className="text-[11px] uppercase tracking-wide text-stalder-muted">Geschätzte Kosten exkl. MwSt.</div>
+            <div className="mt-1 text-3xl font-bold text-stalder-ink">{formatCHF(s.price)}</div>
+          </>
+        )}
+        <button type="button" onClick={openLeadForm} className={`btn-stalder ${SHOW_PRICES ? 'mt-4' : ''}`}>
           Offerte anfordern
         </button>
         <p className="mt-3 text-[10px] leading-snug text-stalder-muted">
-          Preise gemäss Stalder-Preisliste, exkl. Montage und Transport. Wellness-Elemente als Richtpreise.
+          {SHOW_PRICES
+            ? 'Preise gemäss Stalder-Preisliste, exkl. Montage und Transport. Wellness-Elemente als Richtpreise.'
+            : 'Kostenlos und unverbindlich. Wir melden uns persönlich bei Ihnen.'}
         </p>
       </div>
     </aside>
